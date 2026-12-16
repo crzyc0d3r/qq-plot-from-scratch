@@ -1,4 +1,4 @@
-# qq-plot-from-scratch
+# Quantile–quantile plots from scratch
 
 A quantile-quantile plot, built from the algorithm up.
 
@@ -10,17 +10,14 @@ for array arithmetic only, and the quantile estimator is checked against
 
 ## Why QQ plots matter
 
-Summary statistics hide shape. Two samples can share a mean and a standard
-deviation and still be entirely different distributions. A QQ plot compares
-them the honest way: percentile by percentile.
+Two samples can share a mean and standard deviation while differing at
+the tails. A QQ plot compares the distributions percentile by percentile.
 
-Take the 10th percentile of each sample, and plot one against the other. Then
-the 20th, the 30th, and so on. If the two distributions have the same shape
-(up to a shift and a scale) every one of those pairs falls on a straight line.
-Where the points bend away from the line, the percentiles disagree — and the
-*direction* of the bend tells you how. A curve rising above the line at the
-right end means the y-sample's upper tail is heavier; an S-shape means the
-tails differ in both directions; a bow means skew.
+Plot the two 10th percentiles against each other, then repeat for the
+20th, 30th and so on. Distributions related by a location shift and a
+positive scale factor have a straight population QQ plot. Finite samples
+will scatter around that line. Systematic departures can reveal a longer
+upper tail, different behavior at both extremes or skew.
 
 The special case that gets used most often replaces the second sample with the
 quantiles of a theoretical distribution. Plotting your data against the normal
@@ -30,7 +27,7 @@ any method that assumes normal residuals.
 ## The algorithm
 
 1. **Choose a percentile grid.** For example the deciles `0.1, 0.2, ..., 0.9`,
-   or a much finer grid. More levels means a more faithful plot.
+   or a much finer grid. More levels show the curve in finer detail.
 2. **Take matching quantiles.** At each level `p`, compute the `p`-quantile of
    the x-sample and the `p`-quantile of the y-sample. Picture a vertical line
    at the first and a horizontal line at the second: their intersection is one
@@ -112,25 +109,7 @@ without ever creating a figure.
 
 ## Data flow
 
-```mermaid
-flowchart TD
-    D1["Sample D1<br/>(y-axis)"] --> GRID
-    D2["Sample D2<br/>(x-axis)"] --> GRID
-    THEO["or: reference law<br/>inverse CDF (normal by default)"] --> GRID
-    GRID["Percentile grid<br/>p = 0.1, 0.2, ... 0.9 (or finer)<br/>quantiles.percentile_grid"] --> QEST
-    QEST["Type-7 quantile estimator<br/>sort -> h = (n-1)p -> interpolate<br/>quantiles.quantiles"] --> PAIRS
-    PAIRS["Quantile pairs<br/>(Q_D2(p), Q_D1(p))<br/>qqplot.QQPoints"] --> SCATTER
-    SCATTER["QQ scatter"] --> QLINE
-    SCATTER --> OLINE
-    QLINE["Quartile line<br/>through the 25th/75th pair<br/>robust to outliers"] --> DEV
-    OLINE["OLS line<br/>least squares on all points<br/>sensitive to outliers"] --> DEV
-    DEV["Deviation readout<br/>normalised RMS distance<br/>reference_line.deviation"] --> OUT
-    SCATTER --> FIG
-    QLINE --> FIG
-    OLINE --> FIG
-    FIG["Figure<br/>plotting.plot_qq"] --> OUT
-    OUT["Verdict: do the<br/>percentiles line up?"]
-```
+![Quantile–quantile plots from scratch · Architecture and data flow](docs/architecture.svg)
 
 ## Quick start
 
