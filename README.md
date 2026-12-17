@@ -47,7 +47,7 @@ any method that assumes normal residuals.
    reference law (normal by default; uniform and exponential also provided).
 
 Quantiles themselves use the standard **type-7** definition: sort the sample,
-map `p` onto the fractional index `h = (n - 1) * p`, and linearly interpolate
+map probability $`p`$ onto the zero-based index $`h=(n-1)p`$ for $`n`$ samples, and interpolate linearly
 between the two neighbouring order statistics.
 
 ## Code map
@@ -156,8 +156,8 @@ print(deviation(check, quartile_line(check)))
 | Pattern | Interpretation |
 | --- | --- |
 | Points on the line | The distributions match percentile for percentile |
-| Straight line, slope ≠ 1 | Same shape, different spread |
-| Straight line, intercept ≠ 0 | Same shape, shifted location |
+| Straight line, slope $`\ne 1`$ | Same shape, different spread |
+| Straight line, intercept $`\ne 0`$ | Same shape, shifted location |
 | Upward bow | The y-sample is right-skewed relative to the x-sample |
 | S-shape | The y-sample has heavier tails on both sides |
 | Ends peeling away, middle straight | Tail behaviour differs; the bulk agrees |
